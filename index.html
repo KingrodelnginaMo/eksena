@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eksena script planner</title>
+<meta name="description" content="Eksena writes shoot-ready scripts for short videos in English, Tagalog or Taglish: scenes, camera angles, voiceover lines, on-screen text, caption and hashtags.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=DM+Mono:wght@400;500&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{/* layout: planner column on the left, film-slate shot list on the right; one column on phones */
+--bg:#EEF0F3;--surface:#FFFFFF;--ink:#15171C;--muted:#5A6170;--line:#D3D8E0;--accent:#1F4FE0;--accent-soft:#E4EAFE;--on-accent:#FFFFFF;--slate:#16181D;--slate-2:#22252C;--chalk:#F1F2F4;--chalk-dim:#A9AFBA;--tape:#FFC935;--bad:#B3261E;
+--display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--body:"Onest",system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"DM Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0E1014;--surface:#181B21;--ink:#ECEEF2;--muted:#9AA2B0;--line:#2B303A;--accent:#8FA8FF;--accent-soft:#1D2540;--on-accent:#0E1014;--slate:#050608;--slate-2:#14171C;--bad:#FF8A80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1014;--surface:#181B21;--ink:#ECEEF2;--muted:#9AA2B0;--line:#2B303A;--accent:#8FA8FF;--accent-soft:#1D2540;--on-accent:#0E1014;--slate:#050608;--slate-2:#14171C;--bad:#FF8A80;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+h2,h3{text-wrap:balance}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-weight:600;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{display:flex;align-items:center;gap:8px;height:36px;padding:0 16px;background:var(--surface);border-bottom:1px solid var(--line);font-size:14px}
+.brand{font:700 20px/1 var(--display);letter-spacing:.04em;text-transform:uppercase}
+.sub{color:var(--muted)}
+.grow{flex:1}
+.hbtn{border:0;background:none;height:28px;padding:0 8px;border-radius:6px;font-size:14px;cursor:pointer;color:var(--muted)}
+.hbtn:hover{background:var(--bg);color:var(--ink)}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:1160px;margin:0 auto;padding:20px 16px 40px}
+@media (min-width:920px){.app{grid-template-columns:400px minmax(0,1fr);align-items:start}.panel{position:sticky;top:16px}}
+</style>
+<header class="bar">
+  <span class="brand">Eksena</span><span class="sub">script planner</span><span class="grow"></span>
+  <button type="button" class="hbtn" id="reset">Start over</button>
+</header>
+
+<main class="app">
+
+<style>
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:18px;min-width:0}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.steps button{width:100%;border:0;background:none;padding:0;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);font-weight:600}
+.steps button::before{content:"";height:4px;border-radius:2px;background:var(--line)}
+.steps button.done::before{background:var(--ink)}
+.steps button[aria-current="step"]{color:var(--ink)}
+.steps button[aria-current="step"]::before{background:var(--accent)}
+.steps b{font:500 11px var(--mono);margin-right:4px}
+.step{display:flex;flex-direction:column;gap:18px}
+.step h2{font:700 30px/1 var(--display);text-transform:uppercase;letter-spacing:.01em}
+.lede{color:var(--muted);margin-top:4px}
+fieldset{border:0;margin:0;padding:0;min-width:0;display:flex;flex-direction:column;gap:8px}
+legend,.lab{padding:0;font-weight:600;font-size:14px}
+.hint{color:var(--muted);font-size:13px}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.opts.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opts.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.opts.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt{position:relative;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;min-width:0}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt strong{font-size:14px;overflow-wrap:anywhere}
+.opt span{font-size:12.5px;color:var(--muted)}
+.opt:hover{border-color:var(--muted)}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field input[type=text],.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg)}
+.field textarea{min-height:92px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>input{flex:1;min-width:160px}
+.count{font:400 12px var(--mono);color:var(--muted);margin-left:auto}
+.err{color:var(--bad);font-size:13px;font-weight:500}
+.nav{display:flex;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+.nav .primary{flex:1}
+.sum{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px}
+.sum dt{color:var(--muted)}
+.sum dd{margin:0;overflow-wrap:anywhere}
+.status{font-size:14px;color:var(--muted);min-height:1.5em}
+.big{padding:12px 16px;font-size:16px}
+</style>
+<form class="panel" id="planner" novalidate>
+  <ol class="steps" id="steps">
+    <li><button type="button" data-go="0"><span><b>1</b>Category</span></button></li>
+    <li><button type="button" data-go="1"><span><b>2</b>Details</span></button></li>
+    <li><button type="button" data-go="2"><span><b>3</b>Voice</span></button></li>
+    <li><button type="button" data-go="3"><span><b>4</b>Finish</span></button></li>
+  </ol>
+
+  <section class="step" data-step="0">
+    <div><h2>What are you filming?</h2><p class="lede">Pick the kind of video and how you appear in it.</p></div>
+    <fieldset>
+      <legend>Script category</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="cat" id="cat-product" value="product" checked><strong>Product</strong><span>Sell or review an item</span></label>
+        <label class="opt"><input type="radio" name="cat" id="cat-vlog" value="vlog"><strong>Life vlog</strong><span>A day in your life</span></label>
+        <label class="opt"><input type="radio" name="cat" id="cat-skill" value="skill"><strong>Skill or talent</strong><span>Show what you can do</span></label>
+        <label class="opt"><input type="radio" name="cat" id="cat-info" value="info"><strong>Information</strong><span>Explain and teach</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Video style</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="style" id="style-face" value="face" checked><strong>On camera</strong><span>You talk to the viewer</span></label>
+        <label class="opt"><input type="radio" name="style" id="style-faceless" value="faceless"><strong>Faceless</strong><span>Hands, product and voiceover</span></label>
+      </div>
+    </fieldset>
+    <fieldset id="role-block">
+      <legend>Selling role</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="role" id="role-affiliate" value="affiliate" checked><strong>Affiliate</strong><span>Sharing a find</span></label>
+        <label class="opt"><input type="radio" name="role" id="role-owner" value="owner"><strong>Shop owner</strong><span>Your own brand or shop</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="step" data-step="1" hidden>
+    <div><h2>Script details</h2><p class="lede">The more specific you are, the less the script has to guess.</p></div>
+    <fieldset>
+      <legend>Script language</legend>
+      <div class="opts three">
+        <label class="opt"><input type="radio" name="lang" id="lang-english" value="English"><strong>English</strong></label>
+        <label class="opt"><input type="radio" name="lang" id="lang-tagalog" value="Tagalog"><strong>Tagalog</strong></label>
+        <label class="opt"><input type="radio" name="lang" id="lang-taglish" value="Taglish" checked><strong>Taglish</strong></label>
+      </div>
+    </fieldset>
+    <div class="field">
+      <div class="row"><label class="lab" for="subject" id="subject-label">Product and what you like about it</label><span class="count" id="subject-count">0/300</span></div>
+      <textarea id="subject" maxlength="300" placeholder=""></textarea>
+      <p class="err" id="subject-err" hidden>Describe it in at least a few words so the script has facts to use.</p>
+    </div>
+    <div class="field" id="photo-block" hidden>
+      <label class="lab" for="photo">Product photo <span class="hint">(optional)</span></label>
+      <input type="file" id="photo" accept="image/jpeg,image/png,image/webp">
+      <p class="hint">A photo or a screenshot of the product page. It is sent to the server only when you write the script.</p>
+    </div>
+    <div class="field">
+      <label class="lab" for="audience">Target audience <span class="hint">(optional)</span></label>
+      <div class="row">
+        <input type="text" id="audience" maxlength="60" placeholder="Hal. working moms na mahilig mag-online shopping">
+        <button type="button" class="btn" id="suggest">Suggest one</button>
+      </div>
+      <p class="hint" id="suggest-note">Leave it blank and the best-fitting audience is chosen for you.</p>
+    </div>
+    <div class="field">
+      <label class="lab" for="words">Words to include <span class="hint">(optional)</span></label>
+      <input type="text" id="words" maxlength="100" placeholder="Hal. sulit, free shipping, legit">
+    </div>
+    <div class="field">
+      <label class="lab" for="angle">Story angle <span class="hint">(optional)</span></label>
+      <input type="text" id="angle" maxlength="150" placeholder="Hal. focus sa tibay at pang-araw-araw na gamit">
+    </div>
+  </section>
+
+  <section class="step" data-step="2" hidden>
+    <div><h2>Voice</h2><p class="lede">How it should sound, and how long it runs.</p></div>
+    <fieldset>
+      <legend>Tone</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="tone" id="tone-kwento" value="kwento" checked><strong>Kwentuhan</strong><span>Like telling a friend</span></label>
+        <label class="opt"><input type="radio" name="tone" id="tone-hype" value="hype"><strong>Hype</strong><span>Fast and high energy</span></label>
+        <label class="opt"><input type="radio" name="tone" id="tone-honest" value="honest"><strong>Honest review</strong><span>Balanced, no overselling</span></label>
+        <label class="opt"><input type="radio" name="tone" id="tone-calm" value="calm"><strong>Calm explainer</strong><span>Clear and steady</span></label>
+        <label class="opt"><input type="radio" name="tone" id="tone-funny" value="funny"><strong>Funny</strong><span>Light and self-aware</span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Video length</legend>
+      <div class="opts four">
+        <label class="opt"><input type="radio" name="secs" id="secs-15" value="15"><strong>15s</strong></label>
+        <label class="opt"><input type="radio" name="secs" id="secs-30" value="30" checked><strong>30s</strong></label>
+        <label class="opt"><input type="radio" name="secs" id="secs-45" value="45"><strong>45s</strong></label>
+        <label class="opt"><input type="radio" name="secs" id="secs-60" value="60"><strong>60s</strong></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Number of scenes</legend>
+      <div class="opts five">
+        <label class="opt"><input type="radio" name="scenes" id="scenes-auto" value="auto" checked><strong>Auto</strong></label>
+        <label class="opt"><input type="radio" name="scenes" id="scenes-3" value="3"><strong>3</strong></label>
+        <label class="opt"><input type="radio" name="scenes" id="scenes-4" value="4"><strong>4</strong></label>
+        <label class="opt"><input type="radio" name="scenes" id="scenes-5" value="5"><strong>5</strong></label>
+        <label class="opt"><input type="radio" name="scenes" id="scenes-6" value="6"><strong>6</strong></label>
+      </div>
+      <p class="hint">Auto picks a count that fits the length. The hook and the call to action each count as one scene.</p>
+    </fieldset>
+    <div class="field">
+      <label class="lab" for="platform">Where it will be posted</label>
+      <select id="platform">
+        <option>TikTok</option><option>Instagram Reels</option><option>YouTube Shorts</option><option>Facebook Reels</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="lab" for="cta">Call to action <span class="hint">(optional)</span></label>
+      <input type="text" id="cta" maxlength="80" placeholder="Hal. tap the yellow basket, follow for part 2">
+    </div>
+  </section>
+
+  <section class="step" data-step="3" hidden>
+    <div><h2>Ready to write</h2><p class="lede">Check the brief, then write the script.</p></div>
+    <dl class="sum" id="summary"></dl>
+    <button type="button" class="btn primary big" id="write">Write my script</button>
+    <div class="row">
+      <p class="status" id="gen-status" role="status" aria-live="polite"></p>
+      <button type="button" class="btn" id="stop" hidden>Stop</button>
+    </div>
+    <p class="hint">Scripts use only the facts you give. Check any product claim before you post. Your brief and photo are sent to Anthropic's Claude API to write the script and are not stored on this site's server.</p>
+  </section>
+
+  <div class="nav">
+    <button type="button" class="btn" id="back" hidden>Back</button>
+    <button type="button" class="btn primary" id="next">Continue</button>
+  </div>
+</form>
+
+<style>
+.result{background:var(--slate);color:var(--chalk);border-radius:14px;overflow:hidden;border:1px solid var(--line);min-width:0}
+.clap{height:22px;background:repeating-linear-gradient(-55deg,var(--chalk) 0 26px,var(--slate) 26px 52px)}
+.rhead{padding:20px 20px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--slate-2)}
+.tag{align-self:flex-start;font:500 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;background:var(--tape);color:#16181D;padding:3px 8px;border-radius:4px}
+.rhead h1{font:700 clamp(34px,6vw,56px)/.95 var(--display);text-transform:uppercase;letter-spacing:.005em;text-wrap:balance;overflow-wrap:anywhere}
+.meta{font:400 13px var(--mono);color:var(--chalk-dim)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.sbtn{border:1px solid #3A3F49;background:transparent;color:var(--chalk);border-radius:8px;padding:7px 12px;font-weight:600;font-size:14px;cursor:pointer}
+.sbtn:hover{border-color:var(--chalk-dim)}
+.sbtn.hot{background:var(--tape);border-color:var(--tape);color:#16181D}
+.sbtn.small{padding:3px 8px;font-size:12px;font-weight:500}
+.clips{list-style:none;margin:0;padding:0}
+.clip{display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 16px;padding:18px 20px;border-bottom:1px solid var(--slate-2)}
+.tc{font:500 13px var(--mono);color:var(--tape);font-variant-numeric:tabular-nums}
+.dur{font:400 12px var(--mono);color:var(--chalk-dim);display:block;margin-top:2px}
+.clip h3{font:700 22px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em;margin-bottom:8px}
+.shoot{margin:0 0 12px;display:grid;grid-template-columns:56px minmax(0,1fr);gap:3px 10px;font-size:14px}
+.shoot dt{font:400 11px/1.9 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--chalk-dim)}
+.shoot dd{margin:0;color:#D9DCE2;overflow-wrap:anywhere}
+.say{background:var(--slate-2);border-left:3px solid var(--tape);border-radius:0 8px 8px 0;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.vo{font-size:16px;line-height:1.45;overflow-wrap:anywhere}
+.ost{font:400 12.5px var(--mono);color:var(--chalk-dim);overflow-wrap:anywhere}
+.sayrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.sayrow .lbl{font:400 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--chalk-dim);margin-right:2px}
+.sbtn[aria-pressed="true"]{background:var(--chalk);color:#16181D;border-color:var(--chalk)}
+.extra{padding:18px 20px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid var(--slate-2)}
+.extra:last-child{border-bottom:0}
+.xhead{display:flex;align-items:center;gap:8px}
+.xhead h3{font:400 11px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--chalk-dim);flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid #3A3F49;border-radius:999px;padding:3px 10px;font-size:13px;overflow-wrap:anywhere}
+@media (max-width:520px){.clip{grid-template-columns:minmax(0,1fr)}.dur{display:inline;margin-left:8px}.opts.four{grid-template-columns:repeat(2,minmax(0,1fr))}.opts.five{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="result" id="result" aria-label="Script">
+  <div class="clap" aria-hidden="true"></div>
+  <div class="rhead">
+    <span class="tag" id="r-tag">Sample script</span>
+    <h1 id="r-title"></h1>
+    <p class="meta" id="r-meta"></p>
+    <div class="tools">
+      <button type="button" class="sbtn hot" id="open-prompter">Prompter</button>
+      <button type="button" class="sbtn" id="copy-all">Copy all</button>
+      <button type="button" class="sbtn" id="again" hidden>Write another version</button>
+    </div>
+  </div>
+  <ol class="clips" id="clips"></ol>
+  <div class="extra"><div class="xhead"><h3>Caption</h3><button type="button" class="sbtn small" id="copy-caption">Copy</button></div><p id="r-caption"></p></div>
+  <div class="extra"><div class="xhead"><h3>Hashtags</h3><button type="button" class="sbtn small" id="copy-tags">Copy</button></div><div class="chips" id="r-tags"></div></div>
+  <div class="extra"><div class="xhead"><h3>Search keywords</h3><button type="button" class="sbtn small" id="copy-keys">Copy</button></div><div class="chips" id="r-keys"></div></div>
+</section>
+
+</main>
+
+<style>
+#prompter{position:fixed;inset:0;background:#050608;color:#F1F2F4;z-index:10;display:flex;flex-direction:column}
+.pbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 16px;border-bottom:1px solid #22252C;font-size:14px}
+.pbar label{display:flex;align-items:center;gap:6px;color:#A9AFBA}
+.pbar input[type=range]{width:110px;accent-color:#FFC935}
+#pscroll{flex:1;overflow-y:auto;padding:38vh 20px 60vh;position:relative}
+#ptext{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:1.1em;font-weight:600;line-height:1.3}
+#ptext p{overflow-wrap:anywhere}
+#ptext small{display:block;font:400 13px var(--mono);color:#FFC935;margin-bottom:.3em;letter-spacing:.06em;text-transform:uppercase}
+.pline{position:absolute;left:0;right:0;top:calc(36px + 38vh);height:2px;background:#FFC935;opacity:.35;pointer-events:none}
+</style>
+<div id="prompter" role="dialog" aria-modal="true" aria-label="Prompter" hidden>
+  <div class="pbar">
+    <button type="button" class="sbtn hot" id="pplay">Play</button>
+    <label for="pspeed">Speed <input type="range" id="pspeed" min="15" max="120" value="45"></label>
+    <label for="psize">Text size <input type="range" id="psize" min="22" max="64" value="36"></label>
+    <span class="grow"></span>
+    <button type="button" class="sbtn" id="pclose">Close</button>
+  </div>
+  <div class="pline" aria-hidden="true"></div>
+  <div id="pscroll"><div id="ptext"></div></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const KEY='eksena.v1';
+const DEF={cat:'product',style:'face',role:'affiliate',lang:'Taglish',subject:'',audience:'',words:'',angle:'',tone:'kwento',secs:'30',scenes:'auto',platform:'TikTok',cta:''};
+const RADIOS=['cat','style','role','lang','tone','secs','scenes'];
+const CAT={product:'Product',vlog:'Life vlog',skill:'Skill or talent',info:'Information'};
+const TONE={kwento:'Kwentuhan',hype:'Hype',honest:'Honest review',calm:'Calm explainer',funny:'Funny'};
+const SUBJ={
+  product:['Product and what you like about it','Hal. Canvas tote bag na may zipper at laptop pocket, kasya ang 14-inch, makapal ang tela'],
+  vlog:['What happens in this vlog','Hal. Sabado ko bilang online seller: pack ng orders, punta sa courier, merienda sa kanto'],
+  skill:['The skill you will show','Hal. Paano gumawa ng heart latte art gamit ang gatas na pinainit sa bahay'],
+  info:['The topic you will explain','Hal. Tatlong paraan para bumaba ang bill sa kuryente ngayong tag-init']};
+const SAMPLE={title:'Tumbler na hindi nagpapawis',audience:'office workers na laging may iced coffee',
+  clips:[
+    {label:'Hook',seconds:3,angle:'Close-up',setup:'Desk by a window, a ring of water on the table under an old plastic cup',action:'Lift the old cup and show the puddle under it',vo:'Ganito lagi ang desk ko dati. Basa.',text:'Basang desk na naman'},
+    {label:'Problem',seconds:6,angle:'Over the shoulder',setup:'Same desk, laptop open',action:'Wipe the table with tissue and push the old cup aside',vo:'Tunaw na ang yelo bago pa mag-lunch, tapos puro punas pa ako ng mesa.',text:'Tunaw agad ang yelo'},
+    {label:'Reveal',seconds:8,angle:'Mid shot, facing camera',setup:'Plain wall behind you, tumbler held at chest level',action:'Drop ice in, close the lid, turn it to show the handle',vo:'Kaya lumipat ako sa insulated tumbler na ito. May handle, kasya sa cup holder, at tuyo ang labas kahit puno ng yelo.',text:'Tuyo ang labas'},
+    {label:'Proof',seconds:8,angle:'Top-down close-up',setup:'Afternoon light, tumbler open on the desk',action:'Open the lid, show the ice still inside, then take a sip',vo:'Nilagyan ko ng yelo kaninang umaga. Hapon na, may yelo pa rin at malamig pa ang kape ko.',text:'Umaga hanggang hapon'},
+    {label:'Call to action',seconds:5,angle:'Front facing',setup:'Face the camera with the tumbler in hand',action:'Point down toward the basket button',vo:'Kung pagod ka na rin sa basang desk, nasa basket sa baba ang link.',text:'Check the basket'}],
+  hooks:['Ganito lagi ang desk ko dati. Basa.','Stop ka muna kung laging basa ang desk mo.','Bakit ba laging tunaw ang yelo ko bago mag-lunch?'],
+  caption:'Tumbler lang pala ang sagot sa basang desk ko. Ikaw, saan mo nilalagay ang iced coffee mo?',
+  hashtags:['#tumbler','#icedcoffee','#deskfinds','#sulitfinds','#officeessentials'],
+  keywords:['insulated tumbler with handle','tumbler for iced coffee','office desk essentials']};
+
+let state={step:0,f:{...DEF},script:null,hook:0};
+let photoFile=null, busy=false, ctl=null;
+const API=String(window.EKSENA_API||'').trim().replace(/\/+$/,'');
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function readForm(){for(const k in DEF){state.f[k]=RADIOS.includes(k)?(($('input[name="'+k+'"]:checked')||{}).value||DEF[k]):$('#'+k).value}}
+function writeForm(){for(const k in DEF){if(RADIOS.includes(k)){const r=$('input[name="'+k+'"][value="'+CSS.escape(state.f[k])+'"]');if(r)r.checked=true}else $('#'+k).value=state.f[k]}}
+const subjectOK=()=>state.f.subject.trim().length>=8;
+
+function syncUI(){
+  const f=state.f;
+  $('#role-block').hidden=f.cat!=='product';
+  $('#photo-block').hidden=f.cat!=='product';
+  $('#subject-label').textContent=SUBJ[f.cat][0];
+  $('#subject').placeholder=SUBJ[f.cat][1];
+  $('#subject-count').textContent=f.subject.length+'/300';
+  if(subjectOK())$('#subject-err').hidden=true;
+}
+function showStep(n){
+  if(n>1&&!subjectOK()){n=1;$('#subject-err').hidden=false}
+  state.step=n;
+  $$('.step').forEach(s=>s.hidden=Number(s.dataset.step)!==n);
+  $$('#steps button').forEach(b=>{const i=Number(b.dataset.go);b.classList.toggle('done',i<n);if(i===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  $('#back').hidden=n===0;$('#next').hidden=n===3;
+  if(n===3)renderSummary();
+  syncUI();save();
+}
+function renderSummary(){
+  const f=state.f,dl=$('#summary');dl.textContent='';
+  const rows=[['Category',CAT[f.cat]+(f.cat==='product'?(f.role==='owner'?', shop owner':', affiliate'):'')],['Style',f.style==='faceless'?'Faceless':'On camera'],['Language',f.lang],['Tone',TONE[f.tone]],['Length',f.secs+'s on '+f.platform],['Scenes',f.scenes==='auto'?'Auto':f.scenes],['Audience',f.audience.trim()||'Chosen for you'],['About',f.subject.trim()]];
+  if(photoFile&&f.cat==='product')rows.push(['Photo',photoFile.name]);
+  for(const [a,b] of rows){dl.append(el('dt','',a),el('dd','',b))}
+}
+
+function normalize(d){
+  if(!d||!Array.isArray(d.clips)||d.clips.length<2)throw {code:'invalid_json'};
+  const s=v=>typeof v==='string'?v.trim():'';
+  const list=a=>Array.isArray(a)?a.map(s).filter(Boolean):[];
+  const clips=d.clips.slice(0,6).map((c,i)=>({label:s(c&&c.label)||('Clip '+(i+1)),seconds:Math.max(1,Math.min(40,Math.round(Number(c&&c.seconds))||3)),angle:s(c&&c.angle),setup:s(c&&c.setup),action:s(c&&c.action),vo:s(c&&c.vo),text:s(c&&c.text)}));
+  return {title:s(d.title)||'Untitled script',audience:s(d.audience),clips,hooks:[...new Set([clips[0].vo,...list(d.hooks)].filter(Boolean))].slice(0,3),caption:s(d.caption),
+    hashtags:list(d.hashtags).slice(0,8).map(h=>'#'+h.replace(/^#+/,'').replace(/\s+/g,'')),keywords:list(d.keywords).slice(0,6)};
+}
+const cur=()=>state.script||SAMPLE;
+const voOf=(sc,i)=>i===0?(sc.hooks[state.hook]||sc.clips[0].vo):sc.clips[i].vo;
+const tc=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+
+function copy(text,btn){
+  const done=()=>{if(!btn.dataset.l)btn.dataset.l=btn.textContent;btn.textContent='Copied';setTimeout(()=>{btn.textContent=btn.dataset.l},1400)};
+  const fallback=()=>{const ta=el('textarea');ta.value=text;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}ta.remove();if(ok)done();else{if(!btn.dataset.l)btn.dataset.l=btn.textContent;btn.textContent='Copy blocked'}};
+  try{navigator.clipboard.writeText(text).then(done,fallback)}catch(e){fallback()}
+}
+function allText(){
+  const sc=cur();let t=0;const out=[sc.title.toUpperCase(),sc.audience?'For: '+sc.audience:'',''];
+  sc.clips.forEach((c,i)=>{out.push('['+tc(t)+'-'+tc(t+c.seconds)+'] '+c.label,'Shoot: '+[c.angle,c.setup,c.action].filter(Boolean).join('. '),'Say: '+voOf(sc,i));if(c.text)out.push('On screen: '+c.text);out.push('');t+=c.seconds});
+  if(sc.caption)out.push('Caption: '+sc.caption);
+  if(sc.hashtags.length)out.push('Hashtags: '+sc.hashtags.join(' '));
+  if(sc.keywords.length)out.push('Keywords: '+sc.keywords.join(', '));
+  return out.join('\n');
+}
+function renderResult(){
+  const sc=cur(),mine=!!state.script,total=sc.clips.reduce((a,c)=>a+c.seconds,0);
+  $('#r-tag').textContent=mine?'Your script':'Sample script';
+  $('#r-title').textContent=sc.title;
+  $('#r-meta').textContent=total+'s · '+sc.clips.length+' scenes'+(sc.audience?' · for '+sc.audience:'');
+  $('#again').hidden=!mine;
+  const ol=$('#clips');ol.textContent='';let t=0;
+  sc.clips.forEach((c,i)=>{
+    const li=el('li','clip'),time=el('div');
+    time.append(el('span','tc',tc(t)+'–'+tc(t+c.seconds)),el('span','dur',c.seconds+'s to shoot'));t+=c.seconds;
+    const body=el('div');body.append(el('h3','',c.label));
+    const dl=el('dl','shoot');
+    for(const [k,v] of [['Angle',c.angle],['Setup',c.setup],['Action',c.action]])if(v)dl.append(el('dt','',k),el('dd','',v));
+    const say=el('div','say'),vo=el('p','vo',voOf(sc,i));say.append(vo);
+    if(c.text)say.append(el('p','ost','On screen: '+c.text));
+    const row=el('div','sayrow');
+    if(i===0&&sc.hooks.length>1){
+      row.append(el('span','lbl','Hook'));
+      sc.hooks.forEach((h,j)=>{const b=el('button','sbtn small',String(j+1));b.type='button';b.setAttribute('aria-pressed',String(j===state.hook));b.setAttribute('aria-label','Use hook option '+(j+1));b.onclick=()=>{state.hook=j;save();renderResult()};row.append(b)});
+    }
+    const cb=el('button','sbtn small','Copy line');cb.type='button';cb.onclick=()=>copy(vo.textContent,cb);row.append(cb);
+    say.append(row);body.append(dl,say);li.append(time,body);ol.append(li);
+  });
+  $('#r-caption').textContent=sc.caption;
+  for(const [id,arr] of [['#r-tags',sc.hashtags],['#r-keys',sc.keywords]]){const box=$(id);box.textContent='';arr.forEach(x=>box.append(el('span','chip',x)))}
+}
+
+const NO_API='The backend address is not set yet. Put your Cloudflare Worker URL in config.js.';
+async function photoPayload(file){
+  const bmp=await createImageBitmap(file);
+  const k=Math.min(1,1280/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.max(1,Math.round(bmp.width*k));c.height=Math.max(1,Math.round(bmp.height*k));
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return {media_type:'image/jpeg',data:c.toDataURL('image/jpeg',0.85).split(',')[1]};
+}
+async function api(path,payload,signal){
+  let r;
+  try{r=await fetch(API+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(payload),signal})}
+  catch(e){throw {code:e&&e.name==='AbortError'?'cancelled':'network',message:'Could not reach the server. Check your connection and try again.'}}
+  let data=null;try{data=await r.json()}catch(e){}
+  if(!r.ok)throw {code:(data&&data.error&&data.error.code)||'server',message:(data&&data.error&&data.error.message)||'Something went wrong. Try again.'};
+  return data||{};
+}
+const errText=e=>(e&&e.message)||'Something interrupted the script. Try again.';
+function setBusy(on,msg){busy=on;$('#write').disabled=on;$('#again').disabled=on;$('#suggest').disabled=on;$('#stop').hidden=!on;if(msg!=null)$('#gen-status').textContent=msg}
+
+async function generate(){
+  if(busy)return;readForm();
+  if(!subjectOK()){showStep(1);$('#subject').focus();return}
+  if(state.step!==3)showStep(3);
+  if(!API){$('#gen-status').textContent=NO_API;return}
+  setBusy(true,'Writing your script. This can take up to a minute.');
+  ctl=new AbortController();
+  try{
+    const payload={brief:state.f};
+    if(photoFile&&state.f.cat==='product'){
+      try{payload.image=await photoPayload(photoFile)}catch(e){throw {code:'bad_image',message:'That photo could not be read. Pick a JPEG or PNG, or remove it.'}}
+    }
+    const data=await api('/script',payload,ctl.signal);
+    state.script=normalize(data.script);state.hook=0;save();renderResult();
+    setBusy(false,'Done. Your script is ready.');
+    $('#result').scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){setBusy(false,e&&e.code==='cancelled'?'Stopped.':(e&&e.code==='invalid_json'?'The script came back incomplete. Try again.':errText(e)))}
+}
+async function suggestAudience(){
+  if(busy)return;readForm();
+  const note=$('#suggest-note');
+  if(!subjectOK()){$('#subject-err').hidden=false;$('#subject').focus();return}
+  if(!API){note.textContent=NO_API;return}
+  const btn=$('#suggest');btn.disabled=true;note.textContent='Thinking of an audience…';
+  try{
+    const data=await api('/audience',{brief:state.f});
+    $('#audience').value=String(data.audience||'').slice(0,60);readForm();save();
+    note.textContent='Edit it if it is not quite right.';
+  }catch(e){note.textContent=errText(e)}
+  btn.disabled=false;
+}
+
+/* prompter */
+let raf=0,last=0,acc=0;
+function openPrompter(){
+  const sc=cur(),box=$('#ptext');box.textContent='';
+  sc.clips.forEach((c,i)=>{const p=el('p');p.append(el('small','',c.label+' · '+c.seconds+'s'),document.createTextNode(voOf(sc,i)));box.append(p)});
+  box.style.fontSize=$('#psize').value+'px';
+  $('#prompter').hidden=false;$('#pscroll').scrollTop=0;$('#pplay').focus();
+}
+function stopScroll(){cancelAnimationFrame(raf);raf=0;$('#pplay').textContent='Play'}
+function tick(ts){
+  const sc=$('#pscroll');if(last){acc+=(ts-last)/1000*Number($('#pspeed').value);const px=Math.floor(acc);if(px){sc.scrollTop+=px;acc-=px}}
+  last=ts;
+  if(sc.scrollTop+sc.clientHeight>=sc.scrollHeight-1){stopScroll();return}
+  raf=requestAnimationFrame(tick);
+}
+function togglePlay(){if(raf){stopScroll();return}last=0;acc=0;$('#pplay').textContent='Pause';raf=requestAnimationFrame(tick)}
+function closePrompter(){stopScroll();$('#prompter').hidden=true;$('#open-prompter').focus()}
+
+/* events */
+$('#planner').addEventListener('submit',e=>e.preventDefault());
+$('#planner').addEventListener('input',e=>{if(e.target.id==='photo')return;readForm();syncUI();save()});
+$('#planner').addEventListener('change',e=>{if(e.target.id==='photo'){photoFile=e.target.files[0]||null;return}readForm();syncUI();save()});
+$('#steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b){readForm();showStep(Number(b.dataset.go))}});
+$('#next').onclick=()=>{readForm();showStep(Math.min(3,state.step+1));if(state.step===1&&!$('#subject-err').hidden)$('#subject').focus()};
+$('#back').onclick=()=>{readForm();showStep(Math.max(0,state.step-1))};
+$('#write').onclick=generate;$('#again').onclick=generate;
+$('#stop').onclick=()=>{if(ctl)ctl.abort()};
+$('#suggest').onclick=suggestAudience;
+$('#reset').onclick=()=>{if(ctl)ctl.abort();state={step:0,f:{...DEF},script:null,hook:0};photoFile=null;$('#photo').value='';$('#gen-status').textContent='';writeForm();showStep(0);renderResult()};
+$('#copy-all').onclick=e=>copy(allText(),e.currentTarget);
+$('#copy-caption').onclick=e=>copy(cur().caption,e.currentTarget);
+$('#copy-tags').onclick=e=>copy(cur().hashtags.join(' '),e.currentTarget);
+$('#copy-keys').onclick=e=>copy(cur().keywords.join(', '),e.currentTarget);
+$('#open-prompter').onclick=openPrompter;$('#pplay').onclick=togglePlay;$('#pclose').onclick=closePrompter;
+$('#psize').oninput=e=>{$('#ptext').style.fontSize=e.target.value+'px'};
+document.addEventListener('keydown',e=>{if($('#prompter').hidden)return;if(e.key==='Escape')closePrompter();else if(e.key===' '&&e.target.tagName!=='BUTTON'&&e.target.tagName!=='INPUT'){e.preventDefault();togglePlay()}});
+
+/* boot */
+function start(d){
+  let saved=d&&d.f?d:null;
+  if(!saved){try{saved=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){saved=null}}
+  if(saved&&saved.f){
+    let script=null;try{script=saved.script?normalize(saved.script):null}catch(e){}
+    state={step:Math.max(0,Math.min(3,saved.step|0)),f:{...DEF,...saved.f},script,hook:script?Math.max(0,Math.min(script.hooks.length-1,saved.hook|0)):0};
+  }
+  writeForm();readForm();showStep(state.step);renderResult();
+}
+start(null);
+</script>
+</body>
+</html>

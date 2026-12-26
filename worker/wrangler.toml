@@ -1,0 +1,19 @@
+name = "eksena-api"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+[vars]
+# Aling Claude model ang susulat ng script.
+MODEL = "claude-sonnet-5-6"
+# Mga site na puwedeng tumawag sa API na ito, pinaghihiwalay ng kuwit.
+# Maliliit na letra lahat, walang path sa dulo.
+ALLOWED_ORIGINS = "https://kingrodelnginamo.github.io"
+
+# Hanggang 6 na request kada minuto mula sa iisang IP address.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 6
+  period = 60
