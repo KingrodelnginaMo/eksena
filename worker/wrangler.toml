@@ -2,9 +2,13 @@ name = "eksena-api"
 main = "src/index.js"
 compatibility_date = "2026-06-01"
 
+# Workers AI: walang API key na kailangan.
+[ai]
+binding = "AI"
+
 [vars]
-# Aling Claude model ang susulat ng script.
-MODEL = "claude-sonnet-5-6"
+# Aling Workers AI model ang susulat ng script.
+MODEL = "@cf/google/gemma-4-26b-a4b-it"
 # Mga site na puwedeng tumawag sa API na ito, pinaghihiwalay ng kuwit.
 # Maliliit na letra lahat, walang path sa dulo.
 ALLOWED_ORIGINS = "https://kingrodelnginamo.github.io"

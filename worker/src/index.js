@@ -1,7 +1,7 @@
-// Eksena API: Cloudflare Worker na sumusulat ng short-video scripts gamit ang Claude.
-// Ang API key ay nasa secret na ANTHROPIC_API_KEY at hindi kailanman ipinapadala sa browser.
+// Eksena API: Cloudflare Worker na sumusulat ng short-video scripts gamit ang Workers AI.
+// Walang API key. Libre hanggang 10,000 neurons kada araw sa Workers Free plan.
 
-const MODEL_DEFAULT = 'claude-sonnet-5-6';
+const MODEL_DEFAULT = '@cf/google/gemma-4-26b-a4b-it';
 const CATS = {
   product: 'E-commerce product: sell or review an item',
   vlog: 'Life vlog: a day-in-the-life moment',
@@ -59,7 +59,7 @@ function parseImage(img) {
     || img.data.length > 1_500_000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(img.data)) {
     throw new Fail(400, 'bad_image', 'That photo could not be used. Try a smaller JPEG or PNG.');
   }
-  return { type: 'image', source: { type: 'base64', media_type: img.media_type, data: img.data } };
+  return 'data:' + img.media_type + ';base64,' + img.data;
 }
 
 function scriptPrompt(f, hasPhoto) {
@@ -139,28 +139,32 @@ function normalize(d) {
   };
 }
 
-// Kasama sa max_tokens ang thinking ng model, kaya mas malaki ang limit kaysa sa haba ng sagot.
-async function askClaude(env, content, maxTokens) {
-  if (!env.ANTHROPIC_API_KEY) throw new Fail(500, 'not_configured', 'The server has no API key yet.');
-  let r;
+async function askAI(env, prompt, imageUrl, maxTokens) {
+  if (!env.AI) throw new Fail(500, 'not_configured', 'The AI is not set up on the server yet.');
+  const content = imageUrl
+    ? [{ type: 'image_url', image_url: { url: imageUrl } }, { type: 'text', text: prompt }]
+    : prompt;
+  let data;
   try {
-    r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-      body: JSON.stringify({ model: env.MODEL || MODEL_DEFAULT, max_tokens: maxTokens, output_config: { effort: 'low' }, messages: [{ role: 'user', content }] }),
+    data = await env.AI.run(env.MODEL || MODEL_DEFAULT, {
+      messages: [{ role: 'user', content }],
+      max_tokens: maxTokens,
+      // Walang "thinking" para matipid sa libreng araw-araw na neurons.
+      chat_template_kwargs: { enable_thinking: false },
     });
   } catch (e) {
-    throw new Fail(502, 'upstream', 'The AI service could not be reached. Try again.');
-  }
-  if (!r.ok) {
-    console.error('Anthropic API error', r.status, (await r.text()).slice(0, 500));
-    if (r.status === 429 || r.status === 529) throw new Fail(503, 'busy', 'The AI service is busy. Wait a little, then try again.');
+    const msg = String((e && e.message) || e);
+    console.error('Workers AI error', msg.slice(0, 500));
+    if (/neurons|daily free allocation|\b4006\b/i.test(msg)) {
+      throw new Fail(503, 'daily_limit', 'The free scripts for today are used up. Try again after 8:00 AM Philippine time.');
+    }
+    if (/capacity|rate limit|too many|\b3040\b|\b429\b/i.test(msg)) throw new Fail(503, 'busy', 'The AI service is busy. Wait a little, then try again.');
     throw new Fail(502, 'upstream', 'The AI service returned an error. Try again later.');
   }
-  const data = await r.json();
-  const out = (data.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('').trim();
-  if (!out) throw new Fail(502, 'empty', 'Nothing came back. Add a little more detail and try again.');
-  return out;
+  const out = data && data.choices ? data.choices[0]?.message?.content : data && data.response;
+  const raw = typeof out === 'string' ? out.trim() : out ? JSON.stringify(out) : '';
+  if (!raw) throw new Fail(502, 'empty', 'Nothing came back. Add a little more detail and try again.');
+  return raw;
 }
 
 function cors(request, env) {
@@ -198,13 +202,12 @@ export default {
       const f = parseBrief(body.brief);
 
       if (path === '/audience') {
-        const out = await askClaude(env, audiencePrompt(f), 1024);
+        const out = await askAI(env, audiencePrompt(f), null, 100);
         return json({ audience: out.replace(/^["'\s]+|["'.\s]+$/g, '').slice(0, 60) }, 200, headers);
       }
 
       const image = f.cat === 'product' ? parseImage(body.image) : null;
-      const content = image ? [image, { type: 'text', text: scriptPrompt(f, true) }] : scriptPrompt(f, false);
-      const out = await askClaude(env, content, 8000);
+      const out = await askAI(env, scriptPrompt(f, !!image), image, 3000);
       return json({ script: normalize(extractJson(out)) }, 200, headers);
     } catch (e) {
       if (e instanceof Fail) return json({ error: { code: e.code, message: e.message } }, e.status, headers);
